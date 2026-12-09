@@ -12,7 +12,7 @@
 # all named roads over 1 km long inside the 144 wards; a place (300 m around it) against 5,000 random 300 m circles on
 # KMC land. A rank of 50 is what a coin would give; 100 is the most flooded of all. For the three-day areas, the
 # median hours with water above 10 cm are ranked the same way among wards.
-# Usage: python surakkha/check2025.py ../mohanagar
+# Usage: python surakkha/check2025.py ../mohanagar [run name, default storm2025_tide2]
 import json, os, sys
 import numpy as np
 import pyproj
@@ -37,10 +37,10 @@ def rank(x, pool):
     return round(float(100 * ((pool < x).mean() + 0.5 * (pool == x).mean())), 1)
 
 
-def main(moha='../mohanagar', out='results'):
-    g = np.load('data/grid20.npz'); s = np.load('data/storm2025.npz')
+def main(moha='../mohanagar', run='storm2025_tide2', out='results'):
+    g = np.load('data/grid20.npz'); s = np.load(f'data/{run}.npz')
     T = rasterio.Affine(*g['transform']); H, W = g['z'].shape
-    land = ~g['chan'].astype(bool) & ~g['water'].astype(bool)
+    land = ~g['chan'].astype(bool) & ~g['water'].astype(bool)              # canals and the river are not land
     deep = (s['hmax'] > DEEP) & land; wet = s['wet_h']
     to_m = pyproj.Transformer.from_crs(4326, 32645, always_xy=True)
     share = lambda m: float(deep[m & land].sum() / max((m & land).sum(), 1))
@@ -109,7 +109,7 @@ def main(moha='../mohanagar', out='results'):
     ranks = [v[k] for grp in res.values() for v in grp.values() for k in v if k.startswith('rank')]
     res['summary'] = {'zones': len(ranks), 'mean_rank': round(float(np.mean(ranks)), 1),
                       'zones_above_50': int(sum(r > 50 for r in ranks)), 'what_chance_gives': 50}
-    json.dump(res, open(f'{out}/check2025.json', 'w'), indent=1)
+    json.dump(res, open(f'{out}/check_{run}.json', 'w'), indent=1)
     print(json.dumps(res, indent=1))
 
 

@@ -20,8 +20,7 @@ def main(moha='../mohanagar', rain='25', hours='6', drain='6', name=None, out='r
     d = np.load('data/grid20.npz')
     z, phi, green, chan, water = d['z'], d['phi'], d['green'], d['chan'].astype(bool), d['water'].astype(bool)
     T = rasterio.Affine(*d['transform'])
-    chan = chan.copy(); chan[0, :] = chan[-1, :] = chan[:, 0] = chan[:, -1] = True   # water leaves at the window's edge
-    f = Flood(z, phi, np.where(green > 0.5, N_GREEN, N_URBAN), green * SOAK_MM_H / 1000 / 3600, chan, drain_mm_h=drain)
+    f = Flood(z, phi, np.where(green > 0.5, N_GREEN, N_URBAN), green * SOAK_MM_H / 1000 / 3600, chan, drain_mm_h=drain, open_edges=True)
     t0 = time.time()
     f.step(rain, hours * 3600)
     h_end_rain = f.h.copy()

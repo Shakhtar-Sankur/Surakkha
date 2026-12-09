@@ -6,7 +6,13 @@
 # Timing: IMD as reported: rain from about midnight, 98 mm between 3 and 4 am, about 180 mm between 2:30 and 5:30 am,
 # mostly over by 8:30 am (Kolkata time). Every place gets the same hour-by-hour shape, scaled to its own total.
 # Then 30 hours with no rain. Drains: the same assumed 6 mm/h as the design storm.
-# Usage: python surakkha/storm2025.py
+# Canals and the river (version 2): canals are cut 2.5 m below their banks and carry, store and spill water like any
+# other cell; water leaves the city only into the Hooghly, through one-way gates, while it stands higher than the river.
+# The river follows a twice-daily tide around its mapped mean level (1.7 m), high at about 01:05 and 13:30 that day
+# (an official named 1:30 pm as the next high tide; lock gates were reported shut against the night's high tide).
+# The tide's half-range is an assumption, given on the command line (default 2.0 m, a spring tide: new moon was on
+# 21 September). At the model's edge, about 5 km beyond KMC, water leaves only as fast as it can flow down the ground.
+# Usage: python surakkha/storm2025.py [tide_half_range_m] [name]   (0 = version 1: canals and river take all water)
 import json, os, sys, time
 import numpy as np
 import pyproj
@@ -35,25 +41,31 @@ def rain_field(shape, T, power=2.0):
     return (w * gv).sum(-1) / w.sum(-1)
 
 
-def main(out='results'):
+def main(tide='2.0', name='storm2025_tide2', out='results'):
+    tide = float(tide)
     d = np.load('data/grid20.npz')
     z, phi, green, chan = d['z'], d['phi'], d['green'], d['chan'].astype(bool)
     T = rasterio.Affine(*d['transform'])
-    chan = chan.copy(); chan[0, :] = chan[-1, :] = chan[:, 0] = chan[:, -1] = True
+    kw = {}
+    if tide > 0:                                   # version 2: canals hold water, the river is a tidal outlet
+        canal, river = d['canal'].astype(bool), d['river'].astype(bool)
+        z = z.astype('float64').copy(); z[canal] -= 2.5; z[river] = -4.0
+        chan = np.zeros_like(chan)
+        kw = dict(river=river, stage=lambda t: 1.7 + tide * np.cos(2 * np.pi * (t - 3900.0) / 44712.0))
     total = rain_field(z.shape, T)
-    f = Flood(z, phi, np.where(green > 0.5, N_GREEN, N_URBAN), green * SOAK_MM_H / 1000 / 3600, chan, drain_mm_h=6.0)
+    f = Flood(z, phi, np.where(green > 0.5, N_GREEN, N_URBAN), green * SOAK_MM_H / 1000 / 3600, chan, drain_mm_h=6.0, open_edges=True, **kw)
     t0 = time.time()
     for k, mm in enumerate(HOURLY):
         f.step(total * mm / HOURLY.sum(), (k + 1) * 3600.0)          # this hour's rain, mm/h, everywhere
     f.step(0.0, (len(HOURLY) + 30) * 3600.0)
     os.makedirs('data', exist_ok=True)
-    np.savez_compressed('data/storm2025.npz', hmax=f.hmax.astype('float32'), wet_h=(f.wet_s / 3600).astype('float32'),
+    np.savez_compressed(f'data/{name}.npz', hmax=f.hmax.astype('float32'), wet_h=(f.wet_s / 3600).astype('float32'),
                         rain_mm=total.astype('float32'))
-    s = dict(rain_mm_city=[round(float(v), 1) for v in np.percentile(total, [5, 50, 95])], run_seconds=round(time.time() - t0, 1),
+    s = dict(tide_half_range_m=tide, rain_mm_city=[round(float(v), 1) for v in np.percentile(total, [5, 50, 95])], run_seconds=round(time.time() - t0, 1),
              unaccounted=float((f.volume() + f.lost.sum() - f.rained) / f.rained))
-    json.dump(s, open(f'{out}/storm2025_run.json', 'w'), indent=1)
+    json.dump(s, open(f'{out}/{name}_run.json', 'w'), indent=1)
     print(s)
 
 
 if __name__ == '__main__':
-    main()
+    main(*sys.argv[1:])

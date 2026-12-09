@@ -1,0 +1,10 @@
+{
+ "tide_half_range_m": 2.0,
+ "rain_mm_city": [
+  230.7,
+  261.6,
+  303.1
+ ],
+ "run_seconds": 1941.5,
+ "unaccounted": -3.640528828849626e-16
+}

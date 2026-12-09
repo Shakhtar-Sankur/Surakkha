@@ -1,0 +1,92 @@
+{
+ "areas": {
+  "Garia": {
+   "wards": [
+    99,
+    100,
+    101,
+    110
+   ],
+   "share_over_30cm": 0.272,
+   "rank_among_wards": 57.0,
+   "median_hours_wet": 0.0,
+   "wet_rank_among_wards": 38.7
+  },
+  "Bansdroni": {
+   "wards": [
+    98,
+    112
+   ],
+   "share_over_30cm": 0.147,
+   "rank_among_wards": 30.3,
+   "median_hours_wet": 0.0,
+   "wet_rank_among_wards": 38.7
+  },
+  "Bijoygarh": {
+   "wards": [
+    95,
+    96,
+    98
+   ],
+   "share_over_30cm": 0.189,
+   "rank_among_wards": 40.8,
+   "median_hours_wet": 0.0,
+   "wet_rank_among_wards": 38.7
+  },
+  "Jadavpur": {
+   "wards": [
+    93,
+    95,
+    96,
+    98,
+    99,
+    102
+   ],
+   "share_over_30cm": 0.334,
+   "rank_among_wards": 70.4,
+   "median_hours_wet": 0.0,
+   "wet_rank_among_wards": 38.7
+  },
+  "Netaji Nagar": {
+   "wards": [
+    98,
+    108
+   ],
+   "share_over_30cm": 0.213,
+   "rank_among_wards": 45.8
+  }
+ },
+ "roads": {
+  "Eastern Metropolitan Bypass": {
+   "share_over_30cm": 0.271,
+   "rank_among_roads": 55.3,
+   "roads_compared": 235
+  },
+  "Chittaranjan Avenue": {
+   "share_over_30cm": 0.287,
+   "rank_among_roads": 57.7,
+   "roads_compared": 235
+  },
+  "Rash Behari Avenue": {
+   "share_over_30cm": 0.426,
+   "rank_among_roads": 80.9,
+   "roads_compared": 235
+  }
+ },
+ "places": {
+  "College Street": {
+   "share_over_30cm": 0.441,
+   "rank_among_random_circles": 79.1
+  },
+  "Maddox Square": {
+   "share_over_30cm": 0.542,
+   "rank_among_random_circles": 87.0
+  }
+ },
+ "summary": {
+  "zones": 10,
+  "mean_rank": 60.4,
+  "zones_above_50": 7,
+  "what_chance_gives": 50
+ }
+}

@@ -3,13 +3,13 @@
 # Copernicus GLO-30 is a surface model: over a city it measures rooftops and trees, not the ground. Kolkata's ground
 # varies by only a few metres, so that error decides where water collects. This script:
 #   1. reads GLO-30 (EGM2008 heights) over the Kolkata window;
-#   2. rasterises every building outline from Mohanagar onto it and keeps only open pixels (little building cover
-#      nearby), taking each pixel's local minimum so walls and trees count less; the gaps under buildings are filled
-#      by interpolation;
+#   2. rasterises every building outline (Mohanagar's, and Google's and Microsoft's beyond it) onto it and keeps
+#      only open pixels (little building cover nearby), taking each pixel's local minimum so walls and trees count
+#      less; the gaps under buildings are filled by interpolation;
 #   3. corrects what is left with ICESat-2 ATL08 ground heights from half of the satellite passes, and tests the
 #      result on the other half, which the correction never sees;
-#   4. writes the ground on a 10 m UTM grid (the Abanamon window), ready for the flood model.
-# Usage: python surakkha/ground.py ../mohanagar     (needs data/glo30.tif and data/icesat2/*.json, see fetch.py)
+#   4. writes the ground on a 10 m UTM grid over the model area (window.py), ready for the flood model.
+# Usage: python surakkha/ground.py      (needs data/glo30.tif, data/icesat2/*.json from fetch.py, data/outlines.npy)
 import glob, json, os, sys
 import numpy as np
 import pyproj
@@ -23,9 +23,10 @@ from rasterio.windows import from_bounds
 from scipy import interpolate, ndimage
 from scipy.spatial import cKDTree
 
-W, S, E, N = 88.25, 22.45, 88.45, 22.65                        # Kolkata Municipal Corporation area
-UTM = 32645
-GRID = (628400.0, 2505520.0, 649240.0, 2483160.0)               # the Abanamon window (left, top, right, bottom)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from window import W, S, E, N, UTM, LEFT, TOP, RIGHT, BOTTOM
+GRID = (LEFT, TOP, RIGHT, BOTTOM)
+PAD = 0.01                                                      # read the DEM a little beyond the window
 CELL = 10.0
 OPEN_COVER = 0.10                                               # "open": under 10% building cover around the pixel
 
@@ -56,13 +57,13 @@ def icesat2(folder):
     return lo, la, H, can, pas
 
 
-def building_cover(moha, shape, transform):
-    """Share of each DEM pixel covered by Mohanagar building outlines (3x supersampled)."""
+def building_cover(data, shape, transform):
+    """Share of each DEM pixel covered by building outlines (data/outlines.npy, 3x supersampled)."""
     tl = pyproj.Transformer.from_crs(UTM, 4326, always_xy=True)
     geoms = []
-    for b in json.load(open(f'{moha}/model/buildings.json')):
-        r = np.asarray(b['xy'][0]); lo, la = tl.transform(r[:, 0], r[:, 1])
-        if lo.min() > E or lo.max() < W or la.min() > N or la.max() < S:
+    for r in np.load(f'{data}/outlines.npy', allow_pickle=True):     # surakkha/outlines.py
+        lo, la = tl.transform(r[:, 0], r[:, 1])
+        if lo.min() > E + PAD or lo.max() < W - PAD or la.min() > N + PAD or la.max() < S - PAD or len(r) < 4:
             continue
         geoms.append((shapely.Polygon(np.c_[lo, la]), 1))
     c = features.rasterize(geoms, out_shape=(shape[0] * 3, shape[1] * 3), transform=transform * rasterio.Affine.scale(1 / 3),
@@ -87,11 +88,11 @@ def correction(x, y, resid, qx, qy, k=12, power=2.0):
     return (w * resid[i]).sum(1) / w.sum(1)
 
 
-def main(moha='../mohanagar', data='data', out='results'):
+def main(data='data', out='results'):
     with rasterio.open(f'{data}/glo30.tif') as src:
-        win = from_bounds(W, S, E, N, src.transform)
+        win = from_bounds(W - PAD, S - PAD, E + PAD, N + PAD, src.transform)
         Z = src.read(1, window=win).astype(float); T = src.window_transform(win)
-    cover = building_cover(moha, Z.shape, T)
+    cover = building_cover(data, Z.shape, T)
     dtm = bare_earth(Z, cover)
 
     lo, la, H, can, pas = icesat2(f'{data}/icesat2')
