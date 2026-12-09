@@ -56,22 +56,23 @@ city's edge is not the model's edge.
 ## First storm: 150 mm in 6 hours
 
 The scale of September 2025, with the city's drains assumed to take 6 mm an hour everywhere (KMC's own drainage
-and pumping figures would replace this). Run time: 6.5 minutes on 4 CPU cores. These figures are from the first,
-smaller map (Mohanagar's area only, every canal a drain without limit); `surakkha/run.py` now uses the enlarged map
-and has not yet been re-run on it.
+and pumping figures would replace this), run on the first map and again on the enlarged map with canals and the tidal
+river. Run time on the enlarged map: 22 minutes on 4 CPU cores.
 
-| | |
-|---|---|
-| Land under more than 10 / 30 / 50 cm of water at some point | **89 / 49 / 28 km²** |
-| Buildings with more than 30 cm of water at the door | **41,252** of 334,541 |
-| Buildings wet (above 10 cm) for more than 6 hours | **57,905** |
-| Rain accounted for (standing + drained + soaked) | all of it, to 6×10⁻¹⁶ |
+| | First map | Enlarged map |
+|---|---|---|
+| Buildings with more than 30 cm of water at the door | **41,252** of 334,541 | **40,923** of 339,873 |
+| Buildings with more than 50 cm | 24,630 | 22,675 |
+| Buildings wet (above 10 cm) for more than 6 hours | 57,905 | 58,619 |
+| Land under more than 10 / 30 / 50 cm (the enlarged map covers more land) | 89 / 49 / 28 km² | 147 / 76 / 41 km² |
+| Rain accounted for (standing + drained + soaked) | all of it, to 6×10⁻¹⁶ | all of it, to 4×10⁻¹⁵ |
 
-The wards with the largest share of buildings over 30 cm: 49 (Bowbazar, Sealdah), 17 (Darjipara), 52 (Taltala,
-Janbazar), 43 (Burrabazar), 23 (Posta, Jorasanko), 60 (Park Circus), 129 (Behala), 39 and 44 (College Street),
-91 (Kasba, Dhakuria). Several are places named again and again in reports of waterlogging; that is encouraging,
-but it is not yet a check. Per building: `results/storm_25mmh_6h_drain6_buildings.csv.gz`; per ward:
-`results/storm_25mmh_6h_drain6_wards.json`.
+The buildings affected barely change between the two maps. On the enlarged map the wards with the largest share of
+buildings over 30 cm are 17 (Darjipara, 47%), 50, 23 (Posta, Jorasanko), 30, 129 (Behala), 44 (College Street),
+119, 40, 99 and 62; on the first map they were 49, 17, 52, 43, 23, 60, 129, 39, 44 and 91. Several are places named
+again and again in reports of waterlogging; that is encouraging, but it is not a check (the September 2025 test
+below is). Per building: `results/storm_25mmh_6h_drain6_v3_buildings.csv.gz`; per ward:
+`results/storm_25mmh_6h_drain6_v3_wards.json` (first map: the same names without `_v3`).
 
 ## Checks against real floods
 
@@ -132,7 +133,6 @@ not a forecast, a warning, or a statement about any single building.
 
 * KMC's drainage and pumping capacity in place of one assumed rate; then the September 2025 test again, unchanged.
 * A second storm, with its reported places listed before the model is run.
-* The design storm re-run on the enlarged map.
 * Flooded lanes joined to Fire Reach: which buildings a fire engine can still reach in a flood.
 
 ## Run
