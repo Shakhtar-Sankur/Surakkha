@@ -134,7 +134,6 @@ not a forecast, a warning, or a statement about any single building.
 * A second storm, with its reported places listed before the model is run.
 * The design storm re-run on the enlarged map.
 * Flooded lanes joined to Fire Reach: which buildings a fire engine can still reach in a flood.
-* A Flood module in the Mohanagar viewer.
 
 ## Run
 
@@ -148,6 +147,7 @@ python surakkha/engine.py                    # self-test
 python surakkha/run.py ../mohanagar 25 6 6   # rain mm/h, hours, drains mm/h
 python surakkha/storm2025.py 2.0 storm2025_v3              # the September 2025 storm (tide ±m; 0 = v1)
 python surakkha/check2025.py ../mohanagar storm2025_v3     # the test against places reported flooded
+python surakkha/export.py storm2025_v3                     # the flood map for the Mohanagar viewer (results/*_flood.tif)
 python surakkha/sar.py RTC_FOLDER && python surakkha/sar.py check   # the radar check (HyP3 RTC images)
 ```
 
