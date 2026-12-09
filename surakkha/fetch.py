@@ -1,0 +1,47 @@
+# Open data for Surakkha, downloaded once into data/ (no login needed for either source):
+#   data/glo30.tif        Copernicus GLO-30 surface model, the 1x1 degree tile N22 E088 (AWS open data)
+#   data/icesat2/*.json   NASA ICESat-2 ATL08 ground heights over the Kolkata window, every pass since late 2018,
+#                         listed by NASA's CMR catalogue and cut to the window by NASA's OpenAltimetry service
+# Usage: python surakkha/fetch.py
+import json, os, re, time, urllib.parse, urllib.request
+
+W, S, E, N = 88.25, 22.45, 88.45, 22.65
+UA = {'User-Agent': 'research-list-builder/1.0'}
+GLO30 = ('https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E088_00_DEM/'
+         'Copernicus_DSM_COG_10_N22_00_E088_00_DEM.tif')
+
+
+def get(url, path=None, tries=3):
+    for k in range(tries):
+        try:
+            data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
+            if path:
+                open(path, 'wb').write(data)
+            return data
+        except Exception:
+            if k == tries - 1:
+                raise
+            time.sleep(5 * (k + 1))
+
+
+def main(data='data'):
+    os.makedirs(f'{data}/icesat2', exist_ok=True)
+    if not os.path.exists(f'{data}/glo30.tif'):
+        get(GLO30, f'{data}/glo30.tif')
+    q = urllib.parse.urlencode({'short_name': 'ATL08', 'bounding_box': f'{W},{S},{E},{N}',
+                                'temporal': '2018-10-01T00:00:00Z,2026-12-01T00:00:00Z', 'page_size': 2000})
+    entries = json.loads(get('https://cmr.earthdata.nasa.gov/search/granules.json?' + q))['feed']['entry']
+    passes = sorted({re.search(r'ATL08_(\d{8})\d{6}_(\d{4})', e['title']).groups() for e in entries})
+    for d, trk in passes:
+        f = f'{data}/icesat2/{d}_{int(trk)}.json'
+        if os.path.exists(f):
+            continue
+        params = [('date', f'{d[:4]}-{d[4:6]}-{d[6:]}'), ('minx', W), ('miny', S), ('maxx', E), ('maxy', N),
+                  ('trackId', int(trk))] + [('beamNames', b) for b in ('gt1l', 'gt1r', 'gt2l', 'gt2r', 'gt3l', 'gt3r')]
+        get('https://openaltimetry.earthdatacloud.nasa.gov/data/api/icesat2/atl08?' +
+            urllib.parse.urlencode(params + [('outputFormat', 'json')]), f)
+    print(f'GLO-30 tile and {len(passes)} ICESat-2 passes in {data}/')
+
+
+if __name__ == '__main__':
+    main()

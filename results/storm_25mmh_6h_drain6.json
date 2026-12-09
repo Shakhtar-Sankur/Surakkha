@@ -1,0 +1,99 @@
+{
+ "storm": {
+  "rain_mm_h": 25.0,
+  "hours": 6.0,
+  "total_mm": 150.0,
+  "drain_mm_h": 6.0,
+  "soak_green_mm_h": 10.0
+ },
+ "run_seconds": 390.5,
+ "land_km2_over": {
+  "cm10": 89.4856,
+  "cm30": 48.7768,
+  "cm50": 28.0668
+ },
+ "buildings": {
+  "total": 334541,
+  "water_over_30cm": 41252,
+  "water_over_50cm": 24630,
+  "wet_over_6h": 57905
+ },
+ "water_balance": {
+  "rained_m3": 69897360,
+  "drained_or_soaked_m3": 41542813,
+  "standing_m3": 28354547,
+  "unaccounted": 6.395589702034956e-16
+ },
+ "wards_worst": [
+  {
+   "ward": 49,
+   "buildings": 598,
+   "share_over_30cm": 0.56,
+   "median_depth_m": 0.39,
+   "median_hours_wet": 14.9
+  },
+  {
+   "ward": 17,
+   "buildings": 620,
+   "share_over_30cm": 0.463,
+   "median_depth_m": 0.24,
+   "median_hours_wet": 12.3
+  },
+  {
+   "ward": 52,
+   "buildings": 275,
+   "share_over_30cm": 0.447,
+   "median_depth_m": 0.22,
+   "median_hours_wet": 12.7
+  },
+  {
+   "ward": 43,
+   "buildings": 338,
+   "share_over_30cm": 0.417,
+   "median_depth_m": 0.21,
+   "median_hours_wet": 9.7
+  },
+  {
+   "ward": 23,
+   "buildings": 292,
+   "share_over_30cm": 0.411,
+   "median_depth_m": 0.02,
+   "median_hours_wet": 0.0
+  },
+  {
+   "ward": 60,
+   "buildings": 915,
+   "share_over_30cm": 0.404,
+   "median_depth_m": 0.2,
+   "median_hours_wet": 9.0
+  },
+  {
+   "ward": 129,
+   "buildings": 6898,
+   "share_over_30cm": 0.368,
+   "median_depth_m": 0.09,
+   "median_hours_wet": 0.0
+  },
+  {
+   "ward": 39,
+   "buildings": 269,
+   "share_over_30cm": 0.364,
+   "median_depth_m": 0.23,
+   "median_hours_wet": 8.8
+  },
+  {
+   "ward": 91,
+   "buildings": 3181,
+   "share_over_30cm": 0.339,
+   "median_depth_m": 0.14,
+   "median_hours_wet": 3.4
+  },
+  {
+   "ward": 44,
+   "buildings": 534,
+   "share_over_30cm": 0.316,
+   "median_depth_m": 0.11,
+   "median_hours_wet": 1.2
+  }
+ ]
+}
