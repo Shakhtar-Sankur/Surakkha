@@ -76,7 +76,7 @@ def _cells(h, phi, qx, qy, dt, dx, rain, soak, drain, chan, lost):
             if j < W - 1: net -= qx[i, j + 1] * min(phi[i, j], phi[i, j + 1])
             if i > 0: net += qy[i, j] * min(phi[i - 1, j], phi[i, j])
             if i < H - 1: net -= qy[i + 1, j] * min(phi[i, j], phi[i + 1, j])
-            v = h[i, j] * phi[i, j] * dx * dx + net * dx * dt + rain * dt * dx * dx
+            v = h[i, j] * phi[i, j] * dx * dx + net * dx * dt + rain[i, j] * dt * dx * dx
             if chan[i, j]:
                 gone = v                                   # canals and the river take everything that reaches them
             else:
@@ -101,15 +101,15 @@ class Flood:
         return float((self.h * self.phi).sum() * self.dx * self.dx)
 
     def step(self, rain_mm_h, until):
-        """Advance to time `until` (s) with a constant rain rate."""
-        r = rain_mm_h / 1000.0 / 3600.0
+        """Advance to time `until` (s) with constant rain: one rate (mm/h) or a grid of rates, one per cell."""
+        r = np.broadcast_to(np.asarray(rain_mm_h, dtype=np.float64) / 1000.0 / 3600.0, self.h.shape).copy()
         while self.t < until - 1e-9:
             hm = float(self.h.max())
             dt = min(self.dt_max, self.alpha * self.dx / np.sqrt(G * max(hm, 1e-3)), until - self.t)
             _faces(self.z, self.h, self.phi, self.n, self.qx, self.qy, dt, self.dx)
             _limit(self.h, self.phi, self.qx, self.qy, dt, self.dx, self.scale)
             _cells(self.h, self.phi, self.qx, self.qy, dt, self.dx, r, self.soak, self.drain, self.chan, self.lost)
-            self.rained += r * dt * self.h.size * self.dx * self.dx
+            self.rained += float(r.sum()) * dt * self.dx * self.dx
             np.maximum(self.hmax, self.h, out=self.hmax)
             self.wet_s += dt * (self.h > 0.10)
             self.t += dt

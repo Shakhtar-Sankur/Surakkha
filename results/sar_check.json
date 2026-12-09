@@ -1,0 +1,32 @@
+{
+ "flood_day 20190817": {
+  "newly_wet_share_of_open_land": 0.0046,
+  "where_model_floods": 0.0053,
+  "elsewhere": 0.0045,
+  "ratio": 1.18
+ },
+ "flood_day 20221024": {
+  "newly_wet_share_of_open_land": 0.0018,
+  "where_model_floods": 0.0018,
+  "elsewhere": 0.0018,
+  "ratio": 0.99
+ },
+ "flood_day 20241025": {
+  "newly_wet_share_of_open_land": 0.0014,
+  "where_model_floods": 0.0017,
+  "elsewhere": 0.0013,
+  "ratio": 1.27
+ },
+ "dry_vs_dry 20190805": {
+  "newly_wet_share_of_open_land": 0.0024,
+  "where_model_floods": 0.0027,
+  "elsewhere": 0.0024,
+  "ratio": 1.1
+ },
+ "dry_vs_dry 20241013": {
+  "newly_wet_share_of_open_land": 0.0037,
+  "where_model_floods": 0.0029,
+  "elsewhere": 0.0038,
+  "ratio": 0.75
+ }
+}
